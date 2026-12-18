@@ -5,6 +5,12 @@ All notable changes to MK-Viral-Assembly are recorded here. Changes under
 
 ## Unreleased
 
+- WebTool `start-local.sh`: fall back to a globally installed Node.js and npm
+  on `PATH` (version 22.13.0 or newer, as required by `package.json`) when no
+  `mkva-webtool` conda environment is found, and report an incompatible global
+  version explicitly. The Nextflow environment is now located independently of
+  where Node.js comes from, with a final fallback to `nextflow` on `PATH`.
+
 ## 1.2.5 - 2026-10-06
 
 - Separate the minimum read length, consensus frequency and variant frequency

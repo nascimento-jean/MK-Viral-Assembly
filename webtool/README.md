@@ -44,6 +44,14 @@ conda create -n mkva-webtool -c conda-forge nodejs=22
 conda run -n mkva-webtool npm ci
 ```
 
+O `start-local.sh` procura o Node.js nesta ordem: variável `MKVA_NODE_ENV_BIN`; ambiente conda `mkva-webtool` (em `~/miniforge3`, `~/miniconda3`, `~/anaconda3` ou `~/mambaforge`); e, por fim, Node.js e npm instalados globalmente no `PATH`, desde que na versão 22.13.0 ou mais recente (exigida em `package.json`). Assim, em uma instalação manual, também é possível usar um Node.js global:
+
+```bash
+node --version   # deve ser v22.13.0 ou mais recente
+npm ci
+./start-local.sh
+```
+
 O serviço detecta Nextflow pelo `PATH`. Para usar um executável específico:
 
 ```bash
