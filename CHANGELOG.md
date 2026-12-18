@@ -16,6 +16,10 @@ All notable changes to MK-Viral-Assembly are recorded here. Changes under
   could shadow the managed installation and fail with "Node.js da webtool não
   encontrado". A previously saved project outside the Linux home folder is
   ignored unless it is a managed installation.
+- Windows and Ubuntu installers: when `get.nf-test.com` cannot be reached (for
+  example, an institutional DNS that does not resolve it), download the same
+  nf-test release archive directly from GitHub (`askimed/nf-test`) and install
+  it with the same layout, instead of aborting the first-launch preparation.
 
 ## 1.2.5 - 2026-10-06
 

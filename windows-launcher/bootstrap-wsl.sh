@@ -113,19 +113,52 @@ if [[ ! -x "$NF_TEST_BIN" || "$INSTALLED_NF_TEST_VERSION" != "$NF_TEST_VERSION" 
   status "Installing nf-test ${NF_TEST_VERSION} for the WebTool self-test..."
   mkdir -p "$INSTALL_DIR/tools"
   NF_TEST_INSTALLER="$WORK_DIR/install-nf-test.sh"
-  python3 - "$NF_TEST_INSTALLER" <<'PY_NF_TEST'
+  NF_TEST_READY=0
+  # Official installer first; some institutional DNS servers do not resolve
+  # get.nf-test.com, so fall back to the same release archive on GitHub.
+  if python3 - "$NF_TEST_INSTALLER" <<'PY_NF_TEST'
 import pathlib, sys, urllib.request
 request = urllib.request.Request(
     "https://get.nf-test.com",
     headers={"User-Agent": "MK-Viral-Assembly-Installer"},
 )
-with urllib.request.urlopen(request, timeout=120) as response:
-    pathlib.Path(sys.argv[1]).write_bytes(response.read())
+try:
+    with urllib.request.urlopen(request, timeout=120) as response:
+        pathlib.Path(sys.argv[1]).write_bytes(response.read())
+except Exception as error:
+    print(f"get.nf-test.com is unavailable: {error}", file=sys.stderr)
+    raise SystemExit(3)
 PY_NF_TEST
-  (
-    cd "$INSTALL_DIR/tools"
-    bash "$NF_TEST_INSTALLER" "$NF_TEST_VERSION"
-  )
+  then
+    if (cd "$INSTALL_DIR/tools" && bash "$NF_TEST_INSTALLER" "$NF_TEST_VERSION"); then
+      NF_TEST_READY=1
+    fi
+  fi
+  if [[ "$NF_TEST_READY" != "1" || ! -x "$NF_TEST_BIN" ]]; then
+    status "Downloading nf-test ${NF_TEST_VERSION} directly from GitHub..."
+    python3 - "$NF_TEST_VERSION" "$INSTALL_DIR/tools" <<'PY_NF_TEST_GITHUB' || fail "nf-test could not be downloaded from get.nf-test.com or GitHub."
+import io, pathlib, sys, tarfile, urllib.request
+version, tools = sys.argv[1], pathlib.Path(sys.argv[2])
+url = f"https://github.com/askimed/nf-test/releases/download/v{version}/nf-test-{version}.tar.gz"
+request = urllib.request.Request(url, headers={"User-Agent": "MK-Viral-Assembly-Installer"})
+with urllib.request.urlopen(request, timeout=300) as response:
+    archive = response.read()
+# Same layout as get.nf-test.com: launcher in tools/, jar in ~/.nf-test/.
+targets = {"nf-test": tools / "nf-test", "nf-test.jar": pathlib.Path.home() / ".nf-test" / "nf-test.jar"}
+found = set()
+with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
+    for member in tar.getmembers():
+        name = pathlib.PurePosixPath(member.name).name
+        if member.isfile() and name in targets:
+            targets[name].parent.mkdir(parents=True, exist_ok=True)
+            targets[name].write_bytes(tar.extractfile(member).read())
+            found.add(name)
+missing = set(targets) - found
+if missing:
+    raise SystemExit("nf-test archive is missing: " + ", ".join(sorted(missing)))
+targets["nf-test"].chmod(0o755)
+PY_NF_TEST_GITHUB
+  fi
   [[ -x "$NF_TEST_BIN" ]] || fail "nf-test installation did not produce the expected executable."
   printf '%s
 ' "$NF_TEST_VERSION" > "$NF_TEST_VERSION_FILE"

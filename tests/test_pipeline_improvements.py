@@ -259,6 +259,8 @@ class PipelineImprovementTests(unittest.TestCase):
             'RELEASE_REVISION="${MKVA_RELEASE_REVISION:-launcher-detection-2026-12-18}"',
             'NF_TEST_VERSION="${MKVA_NF_TEST_VERSION:-0.9.5}"',
             "https://get.nf-test.com",
+            # Fallback when an institutional DNS does not resolve get.nf-test.com.
+            "https://github.com/askimed/nf-test/releases/download/v{version}/nf-test-{version}.tar.gz",
             'MKVA_NF_TEST="$NF_TEST_BIN"',
         ):
             self.assertIn(expected, windows)
