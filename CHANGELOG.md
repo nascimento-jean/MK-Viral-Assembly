@@ -10,6 +10,12 @@ All notable changes to MK-Viral-Assembly are recorded here. Changes under
   `mkva-webtool` conda environment is found, and report an incompatible global
   version explicitly. The Nextflow environment is now located independently of
   where Node.js comes from, with a final fallback to `nextflow` on `PATH`.
+- Windows launcher: prefer the managed installation (`.mkva-managed-install`)
+  when locating the project in WSL, and stop picking up copies on Windows
+  drives such as `/mnt/d/MK-Viral-Assembly`. An old extracted release there
+  could shadow the managed installation and fail with "Node.js da webtool não
+  encontrado". A previously saved project outside the Linux home folder is
+  ignored unless it is a managed installation.
 
 ## 1.2.5 - 2026-10-06
 

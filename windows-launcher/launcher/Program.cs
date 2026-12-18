@@ -88,37 +88,71 @@ internal sealed class LauncherEngine : IDisposable
     public async Task<WslTarget> DetectAsync(CancellationToken cancellationToken = default)
     {
         Directory.CreateDirectory(_dataDir);
+        // Order of preference:
+        //   1. the saved project, when it is an installation managed by this launcher;
+        //   2. any managed installation (.mkva-managed-install) in a Linux home folder;
+        //   3. the saved project, when it is a manual copy inside a Linux home folder;
+        //   4. any manual copy in a Linux home folder.
+        // Copies on Windows drives (/mnt/...) are never picked automatically: an old
+        // extracted release there would otherwise shadow the managed installation.
         var configured = LoadConfiguration();
-        if (configured is not null && await ProbeTargetAsync(configured, cancellationToken))
-        {
-            configured = await ResolveTargetUserAsync(configured, cancellationToken);
-            SaveConfiguration(configured);
-            Target = configured;
-            return configured;
-        }
+        var configuredUsable = configured is not null && await ProbeTargetAsync(configured, cancellationToken);
+        if (configuredUsable && await IsManagedTargetAsync(configured!, cancellationToken))
+            return await UseTargetAsync(configured!, cancellationToken);
 
         Message?.Invoke("Localizando o projeto no WSL...");
         var distros = await ListDistributionsAsync(cancellationToken);
-        foreach (var distro in distros)
-        {
-            var command = "for p in \"$HOME/MK-Viral-Assembly\" /home/*/MK-Viral-Assembly /mnt/d/MK-Viral-Assembly; do " +
-                          "if [ -x \"$p/webtool/start-local.sh\" ] && [ -f \"$p/main.nf\" ]; then " +
-                          "owner=$(stat -c %U \"$p\" 2>/dev/null || id -un); printf '%s\t%s' \"$p\" \"$owner\"; exit 0; fi; done; exit 4";
-            var result = await RunWslCaptureAsync(distro, command, cancellationToken);
-            var parts = result.Output.Trim().Split('	', 2);
-            var project = parts.ElementAtOrDefault(0) ?? string.Empty;
-            var user = parts.ElementAtOrDefault(1) ?? string.Empty;
-            if (result.ExitCode == 0 && project.Length > 0)
-            {
-                var target = new WslTarget(distro, project, user);
-                SaveConfiguration(target);
-                Target = target;
-                return target;
-            }
-        }
+        var managed = await FindProjectAsync(distros, managedOnly: true, cancellationToken);
+        if (managed is not null) return await UseTargetAsync(managed, cancellationToken);
+
+        if (configuredUsable && IsLinuxHomePath(configured!.ProjectPath))
+            return await UseTargetAsync(configured, cancellationToken);
+
+        var manual = await FindProjectAsync(distros, managedOnly: false, cancellationToken);
+        if (manual is not null) return await UseTargetAsync(manual, cancellationToken);
 
         throw new InvalidOperationException(
             "Não encontrei ~/MK-Viral-Assembly no WSL. Extraia o projeto na pasta pessoal do Ubuntu e tente novamente.");
+    }
+
+    private async Task<WslTarget> UseTargetAsync(WslTarget target, CancellationToken cancellationToken)
+    {
+        target = await ResolveTargetUserAsync(target, cancellationToken);
+        SaveConfiguration(target);
+        Target = target;
+        return target;
+    }
+
+    private static bool IsLinuxHomePath(string path) =>
+        path.StartsWith("/home/", StringComparison.Ordinal) || path.StartsWith("/root/", StringComparison.Ordinal);
+
+    private async Task<bool> IsManagedTargetAsync(WslTarget target, CancellationToken cancellationToken)
+    {
+        var result = await RunWslCaptureAsync(
+            target.Distro,
+            $"test -f {ShellQuote(target.ProjectPath)}/.mkva-managed-install",
+            cancellationToken,
+            target.User);
+        return result.ExitCode == 0;
+    }
+
+    private async Task<WslTarget?> FindProjectAsync(
+        IEnumerable<string> distros, bool managedOnly, CancellationToken cancellationToken)
+    {
+        var managedTest = managedOnly ? " && [ -f \"$p/.mkva-managed-install\" ]" : string.Empty;
+        var command = "for p in \"$HOME/MK-Viral-Assembly\" /home/*/MK-Viral-Assembly; do " +
+                      "if [ -x \"$p/webtool/start-local.sh\" ] && [ -f \"$p/main.nf\" ]" + managedTest + "; then " +
+                      "owner=$(stat -c %U \"$p\" 2>/dev/null || id -un); printf '%s\\t%s' \"$p\" \"$owner\"; exit 0; fi; done; exit 4";
+        foreach (var distro in distros)
+        {
+            var result = await RunWslCaptureAsync(distro, command, cancellationToken);
+            var parts = result.Output.Trim().Split('\t', 2);
+            var project = parts.ElementAtOrDefault(0) ?? string.Empty;
+            var user = parts.ElementAtOrDefault(1) ?? string.Empty;
+            if (result.ExitCode == 0 && project.Length > 0)
+                return new WslTarget(distro, project, user);
+        }
+        return null;
     }
 
     public async Task<WslTarget> DetectOrInstallAsync(CancellationToken cancellationToken = default)
