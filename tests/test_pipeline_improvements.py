@@ -256,7 +256,7 @@ class PipelineImprovementTests(unittest.TestCase):
         linux = (ROOT / "linux-launcher" / "bootstrap-linux.sh").read_text(encoding="utf-8")
         for expected in (
             'RELEASE_REF="${MKVA_RELEASE_REF:-v1.2.5}"',
-            'RELEASE_REVISION="${MKVA_RELEASE_REVISION:-feature-parity-2026-10-13}"',
+            'RELEASE_REVISION="${MKVA_RELEASE_REVISION:-launcher-detection-2026-12-18}"',
             'NF_TEST_VERSION="${MKVA_NF_TEST_VERSION:-0.9.5}"',
             "https://get.nf-test.com",
             'MKVA_NF_TEST="$NF_TEST_BIN"',
