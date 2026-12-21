@@ -14,7 +14,7 @@ LOG_FILE="$STATE_DIR/launcher.log"
 SERVICE_LOG="$STATE_DIR/webtool-service.log"
 PID_FILE="$RUNTIME_DIR/mkva-webtool.pid"
 RELEASE_REF="${MKVA_RELEASE_REF:-v1.2.5}"
-RELEASE_REVISION="${MKVA_RELEASE_REVISION:-launcher-detection-2026-12-18}"
+RELEASE_REVISION="${MKVA_RELEASE_REVISION:-tutorial-pt-br-2026-12-21}"
 
 mkdir -p "$STATE_DIR" "$RUNTIME_DIR"
 

@@ -78,7 +78,7 @@ internal sealed class LauncherEngine : IDisposable
         "MK-Viral-Assembly");
 
     private const string ReleaseRef = "v1.2.5";
-    private const string ReleaseRevision = "launcher-detection-2026-12-18";
+    private const string ReleaseRevision = "tutorial-pt-br-2026-12-21";
     public string? PickerDirectory { get; set; }
     public event Action<string>? Message;
     public string LogPath => Path.Combine(_dataDir, "launcher.log");
