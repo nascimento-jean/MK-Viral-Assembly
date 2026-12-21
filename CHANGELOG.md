@@ -5,6 +5,12 @@ All notable changes to MK-Viral-Assembly are recorded here. Changes under
 
 ## Unreleased
 
+- Portuguese tutorial (`Tutorial_MK-Viral-Assembly_PT-BR.pdf`): rebuilt from a
+  versioned generator, `docs/tutorial/build_tutorial_pt_br.py`. Adds a chapter
+  on the virus catalog (`assets/virus_catalog.tsv`), the optional Primer BED and
+  GFF3 fields of the Single mode, the `sample_type` column and single-end rows
+  in samplesheets, SnpEff/SnpSift, the full Nextclade alias list, the result
+  folder layout and new troubleshooting entries.
 - WebTool `start-local.sh`: fall back to a globally installed Node.js and npm
   on `PATH` (version 22.13.0 or newer, as required by `package.json`) when no
   `mkva-webtool` conda environment is found, and report an incompatible global
