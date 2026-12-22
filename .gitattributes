@@ -5,6 +5,10 @@
 *.whl binary
 *.pdf binary
 *.png binary
+*.fasta text eol=lf
+*.bed text eol=lf
+*.gff3 text eol=lf
+*.tsv text eol=lf
 *.sh text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf

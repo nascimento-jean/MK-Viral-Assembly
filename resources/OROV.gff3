@@ -1,0 +1,33 @@
+##gff-version 3
+#!gff-spec-version 1.21
+#!processor NCBI annotwriter
+##sequence-region OL689334.1 1 6814
+##species https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=3052429
+OL689334.1	Genbank	region	1	6814	.	+	.	ID=OL689334.1:1..6814;Dbxref=taxon:3052429;Name=L;collection-date=17-Sep-2020;country=French Guiana;gbkey=Src;genome=genomic;isolation-source=serum;mol_type=viral cRNA;nat-host=Homo sapiens;note=1 passage in Vero cells;old-name=Oropouche orthobunyavirus;segment=L;strain=OROV/Saul/17225/2020
+OL689334.1	Genbank	five_prime_UTR	1	35	.	+	.	ID=id-OL689334.1:1..35;gbkey=5'UTR
+OL689334.1	Genbank	gene	36	6794	.	+	.	ID=gene-L;Name=L;gbkey=Gene;gene=L;gene_biotype=protein_coding
+OL689334.1	Genbank	CDS	36	6794	.	+	0	ID=cds-UGL84925.1;Parent=gene-L;Dbxref=NCBI_GP:UGL84925.1;Name=UGL84925.1;gbkey=CDS;gene=L;product=RNA dependent RNA polymerase;protein_id=UGL84925.1
+OL689334.1	Genbank	three_prime_UTR	6795	6814	.	+	.	ID=id-OL689334.1:6795..6814;gbkey=3'UTR
+
+#!gff-spec-version 1.21
+#!processor NCBI annotwriter
+##sequence-region OL689333.1 1 4371
+##species https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=3052429
+OL689333.1	Genbank	region	1	4371	.	+	.	ID=OL689333.1:1..4371;Dbxref=taxon:3052429;Name=M;collection-date=17-Sep-2020;country=French Guiana;gbkey=Src;genome=genomic;isolation-source=serum;mol_type=viral cRNA;nat-host=Homo sapiens;note=1 passage in Vero cells;old-name=Oropouche orthobunyavirus;segment=M;strain=OROV/Saul/17225/2020
+OL689333.1	Genbank	five_prime_UTR	1	20	.	+	.	ID=id-OL689333.1:1..20;gbkey=5'UTR
+OL689333.1	Genbank	gene	21	4283	.	+	.	ID=gene-M;Name=M;gbkey=Gene;gene=M;gene_biotype=protein_coding
+OL689333.1	Genbank	CDS	21	4283	.	+	0	ID=cds-UGL84924.1;Parent=gene-M;Dbxref=NCBI_GP:UGL84924.1;Name=UGL84924.1;gbkey=CDS;gene=M;product=membrane polyprotein;protein_id=UGL84924.1
+OL689333.1	Genbank	three_prime_UTR	4284	4371	.	+	.	ID=id-OL689333.1:4284..4371;gbkey=3'UTR
+
+#!gff-spec-version 1.21
+#!processor NCBI annotwriter
+##sequence-region OL689332.1 1 944
+##species https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=3052429
+OL689332.1	Genbank	region	1	944	.	+	.	ID=OL689332.1:1..944;Dbxref=taxon:3052429;Name=S;collection-date=17-Sep-2020;country=French Guiana;gbkey=Src;genome=genomic;isolation-source=serum;mol_type=viral cRNA;nat-host=Homo sapiens;note=1 passage in Vero cells;old-name=Oropouche orthobunyavirus;segment=S;strain=OROV/Saul/17225/2020
+OL689332.1	Genbank	five_prime_UTR	1	43	.	+	.	ID=id-OL689332.1:1..43;gbkey=5'UTR
+OL689332.1	Genbank	gene	44	739	.	+	.	ID=gene-N;Name=N;gbkey=Gene;gene=N;gene_biotype=protein_coding
+OL689332.1	Genbank	CDS	44	739	.	+	0	ID=cds-UGL84922.1;Parent=gene-N;Dbxref=NCBI_GP:UGL84922.1;Name=UGL84922.1;gbkey=CDS;gene=N;product=nucleoprotein;protein_id=UGL84922.1
+OL689332.1	Genbank	gene	66	341	.	+	.	ID=gene-NSs;Name=NSs;gbkey=Gene;gene=NSs;gene_biotype=protein_coding
+OL689332.1	Genbank	CDS	66	341	.	+	0	ID=cds-UGL84923.1;Parent=gene-NSs;Dbxref=NCBI_GP:UGL84923.1;Name=UGL84923.1;gbkey=CDS;gene=NSs;product=nonstructrural protein;protein_id=UGL84923.1
+OL689332.1	Genbank	three_prime_UTR	740	944	.	+	.	ID=id-OL689332.1:740..944;gbkey=3'UTR
+

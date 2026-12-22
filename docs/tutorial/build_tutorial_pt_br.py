@@ -382,6 +382,9 @@ def s_novidades():
         P(f"O software documentado continua sendo a versão {VERSION}. Esta revisão corrige e "
           "completa o texto:"),
         *bullets([
+            "Referências, GFF3 e esquemas de primers dos nove vírus do catálogo agora "
+            f"acompanham o programa, na pasta {code('resources/')}. O modo Mixed funciona logo "
+            "após a instalação, sem editar caminhos.",
             "Novo capítulo <b>Catálogo de vírus</b>, usado pelo modo Mixed para preencher "
             "referência, BED, GFF3 e dataset Nextclade de cada vírus.",
             "Campos <b>Primer BED</b> e <b>Anotação GFF3</b> do modo Single descritos na tela e "
@@ -495,8 +498,9 @@ def s_primeira_abertura():
             ["BLAST RefSeq Viral", "Baixado e construído automaticamente quando o BLAST é usado",
              "Sim; o banco é reconstruído quando passa de 7 dias"],
             ["Kraken2", "Não é baixado pela ferramenta", "Sim; o usuário seleciona a pasta existente"],
-            ["Referências, BED e GFF3", "Fornecidos pelo laboratório (veja o Catálogo de vírus)",
-             "Sim, pelos caminhos informados"],
+            ["Referências, BED e GFF3",
+             f"Incluídos para os 9 vírus do catálogo (pasta {code('resources/')}); outros vírus "
+             "e kits são fornecidos pelo laboratório", "Sim, instalados com o programa"],
         ], [0.24, 0.43, 0.33]),
         *callout("Kraken2",
                  "Você precisa obter e manter o banco no computador. Ative Kraken2 e selecione a "
@@ -600,45 +604,66 @@ def s_catalogo():
     return [
         H1("Catálogo de vírus"),
         P(f"O arquivo {code('assets/virus_catalog.tsv')}, na pasta do MK-Viral-Assembly, guarda "
-          "uma linha por vírus com os caminhos da referência, do GFF3, do BED de primers e o "
-          "dataset Nextclade. O gerador de samplesheet do modo Mixed (na WebTool e em "
+          "uma linha por vírus com a referência, o GFF3, o BED de primers e o dataset Nextclade. "
+          "O gerador de samplesheet do modo Mixed (na WebTool e em "
           f"{code('bin/make_samplesheet.py')}) consulta o catálogo pelo nome de cada subpasta e "
           "preenche essas colunas para todas as amostras daquele vírus."),
+        H2("Catálogo distribuído"),
+        P(f"Os arquivos dos nove vírus abaixo acompanham o programa, na pasta {code('resources/')}. "
+          "Não é preciso baixar nem configurar nada para usá-los."),
+        *table(["Subpasta", "Referência", "Primers (BED)", "Nextclade"], [
+            ["chikv", "NC_004162.2", "chikv.bed", "chikv"],
+            ["denv1", "NC_001477.1", "denv_1_primers.bed", "denv1"],
+            ["denv2", "NC_001474.2", "denv_2_primers.bed", "denv2"],
+            ["denv3", "NC_001475.2", "denv_3_primers.bed", "denv3"],
+            ["denv4", "NC_002640.1", "denv_4_primers.bed", "denv4"],
+            ["orov", "OL689334.1 / OL689333.1 / OL689332.1 (L, M, S)", "OROV.bed", "orov"],
+            ["sarscov2", "MN908947.3 (Wuhan-Hu-1)", "ARTIC 5.4.2", "sarscov2"],
+            ["rsva", "RSVA", "RSVA.primer.bed", "rsv-a"],
+            ["rsvb", "RSVB", "RSVB.primer.bed", "rsv-b"],
+        ], [0.14, 0.44, 0.26, 0.16]),
+        P(f"O arquivo {code('resources/README.md')} descreve a origem de cada arquivo e as "
+          "correções feitas em relação ao conjunto original da CGLAB."),
         H2("Formato"),
-        *code_block("virus     reference           gff                bed_file            nextclade_dataset\n"
-                    "chikv     /refs/CHIKV.fasta   /refs/CHIKV.gff3   /refs/chikv.bed     chikv\n"
-                    "denv2     /refs/DENV2.fasta   /refs/DENV2.gff3   /refs/denv_2.bed    denv2\n"
-                    "sarscov2  /refs/COV2.fasta    /refs/COV2.gff3    /refs/artic.bed     sarscov2"),
-        P("As colunas são separadas por tabulação (ou vírgula). Linhas iniciadas por # são "
+        *code_block("virus   reference                 gff                      bed_file\n"
+                    "denv1   ../resources/DENV1.fasta  ../resources/DENV1.gff3  ../resources/denv_1_primers.bed\n"
+                    "zika    /home/usuario/refs/ZIKV.fasta"),
+        P("As colunas são separadas por tabulação (ou vírgula); a quinta coluna, "
+          f"{code('nextclade_dataset')}, foi omitida no exemplo. Linhas iniciadas por # são "
           "comentários. Os campos gff, bed_file e nextclade_dataset podem ficar vazios; nesse "
           "caso o pipeline usa o valor global da execução, se houver, ou pula a etapa para "
           "aquele vírus."),
         *table(["Coluna", "Conteúdo"], [
             ["virus", "Nome curto do vírus. Deve ser igual ao nome da subpasta dos FASTQs."],
-            ["reference", "Caminho completo do FASTA de referência (obrigatório)."],
-            ["gff", "Caminho completo do GFF3 (opcional)."],
-            ["bed_file", "Caminho completo do BED de primers (opcional)."],
+            ["reference", "FASTA de referência (obrigatório)."],
+            ["gff", "GFF3 de anotação (opcional)."],
+            ["bed_file", "BED de primers (opcional)."],
             ["nextclade_dataset", "Alias ou nome completo do dataset Nextclade (opcional)."],
         ], [0.25, 0.75]),
-        H2("Configurar no seu computador"),
+        *callout("Caminhos relativos e completos",
+                 "Um caminho relativo é lido a partir da pasta onde está o catálogo: "
+                 f"{code('../resources/DENV1.fasta')} aponta para a pasta resources do programa, "
+                 "em qualquer computador. Caminhos completos, como "
+                 f"{code('/home/usuario/refs/ZIKV.fasta')}, também são aceitos.", "info"),
+        H2("Usar outros arquivos ou outros vírus"),
         *bullets([
-            "Reúna referências, BEDs e GFF3 em uma pasta fixa, por exemplo "
-            f"{code('/home/usuario/referencias_virais/')}.",
-            "Abra o catálogo em um editor de texto e troque os caminhos de exemplo pelos caminhos "
-            "dos seus arquivos. Use caminhos completos.",
+            "Para uma única análise com outro kit de primers ou outra referência, use os campos "
+            "Referência FASTA global, Primer BED e Anotação GFF3 do modo Single, ou as opções "
+            f"{code('--primer_bed')}, {code('--gff')} e {code('--reference')}.",
+            "Para mudar o padrão de um vírus, edite a linha dele no catálogo.",
             "Para um vírus novo, acrescente uma linha e crie uma subpasta com o mesmo nome no lote.",
             "Confira que BED e GFF3 usam os mesmos nomes de sequência do FASTA.",
         ]),
-        *callout("Subpasta fora do catálogo",
-                 "Subpastas cujo nome não aparece no catálogo são ignoradas, com um aviso no "
-                 "resultado do gerador. Confira a contagem de amostras por vírus antes de iniciar.",
-                 "warn"),
-        *callout("Guarde uma cópia do catálogo",
-                 "As atualizações do aplicativo reinstalam os arquivos do programa e podem "
-                 "substituir o catálogo editado. Mantenha uma cópia fora da pasta do programa e "
-                 "restaure-a depois de atualizar. Na linha de comando, a opção "
-                 f"{code('--catalog')} aceita um catálogo em qualquer pasta. Se mover a pasta das "
-                 "referências, atualize os caminhos."),
+        *callout("Subpasta fora do catálogo ou arquivo ausente",
+                 "Subpastas cujo nome não aparece no catálogo são ignoradas. Se a referência, o "
+                 "GFF3 ou o BED de um vírus não existir, esse vírus também é ignorado, com o aviso "
+                 f"{code('file not found')} e o caminho procurado. Confira a contagem de amostras "
+                 "por vírus antes de iniciar.", "warn"),
+        *callout("Guarde uma cópia do catálogo editado",
+                 "As atualizações do aplicativo reinstalam o catálogo e a pasta resources. Se você "
+                 "editou o catálogo, mantenha uma cópia fora da pasta do programa e restaure-a "
+                 f"depois de atualizar. Na linha de comando, a opção {code('--catalog')} aceita um "
+                 "catálogo em qualquer pasta.", "warn"),
     ]
 
 
@@ -1087,8 +1112,8 @@ def s_manutencao():
             ["BLAST RefSeq Viral", "Sim", "Reservar espaço e internet para atualizações"],
             ["Kraken2", "Sim, externo à ferramenta", "Pode ocupar muitos GB"],
             ["Ambientes Conda", "Sim", "Não apagar durante análises"],
-            ["Catálogo de vírus", "Pode ser substituído ao atualizar",
-             "Manter cópia fora da pasta do programa"],
+            ["Catálogo de vírus e resources", "Reinstalados ao atualizar",
+             "Se editou o catálogo, manter cópia fora da pasta do programa"],
         ], [0.24, 0.3, 0.46]),
         H2("Boas práticas"),
         *bullets([
@@ -1114,8 +1139,9 @@ def s_problemas():
             ["Mixed ignorou um vírus",
              "O nome da subpasta não está no Catálogo de vírus; renomeie a subpasta ou acrescente "
              "a linha no catálogo."],
-            ["Arquivo do catálogo não encontrado",
-             "Os caminhos do catálogo não existem neste computador; corrija-os."],
+            ["Aviso file not found no modo Mixed",
+             "A referência, o GFF3 ou o BED indicado no catálogo não existe. Corrija o caminho "
+             "no catálogo ou reinstale para restaurar a pasta resources."],
             ["Cobertura por amplicon vazia ou primers não cortados",
              "Confira se a primeira coluna do BED tem o mesmo nome de sequência do FASTA."],
             ["Nextclade impede iniciar", "Informe um alias válido; no VSR Single, use rsv-a ou rsv-b."],

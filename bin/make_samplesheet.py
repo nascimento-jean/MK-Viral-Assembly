@@ -7,7 +7,11 @@ Pairs R1/R2 by sample and writes the CSV the pipeline expects:
 
 The per-virus columns (reference, gff, bed_file, nextclade_dataset) are filled
 by looking the virus name up in a catalog TSV (assets/virus_catalog.tsv), so
-you type the paths once and reuse them every run.
+you type the paths once and reuse them every run. Relative reference, GFF3 and
+BED paths in the catalog are read from the catalog's own folder: the shipped
+catalog uses ../resources/ for the references bundled with the project. A
+virus whose reference, GFF3 or BED file does not exist is skipped with a
+warning.
 
 Two scan modes
 --------------
@@ -45,6 +49,7 @@ from glob import glob
 
 FASTQ_EXTS = (".fastq.gz", ".fq.gz", ".fastq", ".fq")
 CATALOG_COLS = ("virus", "reference", "gff", "bed_file", "nextclade_dataset")
+PATH_COLS = ("reference", "gff", "bed_file")
 
 
 def strip_ext(name):
@@ -78,9 +83,12 @@ def load_catalog(path):
 
     Lines starting with # and blank lines are ignored. A header row containing
     'virus' is detected and skipped. Missing trailing fields => empty string.
+    Relative reference/gff/bed_file paths are resolved against the folder that
+    holds the catalog, so the catalog works wherever the project is installed.
     """
     if not path or not os.path.isfile(path):
         return {}
+    base = os.path.dirname(os.path.abspath(path))
     catalog = {}
     with open(path) as fh:
         for raw in fh:
@@ -94,6 +102,11 @@ def load_catalog(path):
             row = {}
             for i, col in enumerate(CATALOG_COLS):
                 row[col] = parts[i] if i < len(parts) else ""
+            for col in PATH_COLS:
+                value = os.path.expanduser(row[col])
+                if value and not os.path.isabs(value):
+                    value = os.path.join(base, value)
+                row[col] = os.path.normpath(value) if value else ""
             catalog[row["virus"].lower()] = row
     return catalog
 
@@ -130,6 +143,12 @@ def pair_fastqs(indir, token_pairs, fmt):
         else:
             incomplete.append((sid, d))
     return rows, incomplete, unpaired
+
+
+def missing_files(fields):
+    """Return 'column: path' for each configured reference/GFF3/BED that is absent."""
+    return [f"{col}: {fields[col]}" for col in PATH_COLS
+            if fields.get(col) and not os.path.isfile(fields[col])]
 
 
 def resolve_virus_fields(virus, catalog, overrides):
@@ -213,6 +232,10 @@ def main():
         if virus and virus.lower() not in catalog and not args.reference and not fields.get("reference"):
             warnings.append(f"skip '{virus}': not in catalog and no --reference given ({folder})")
             continue
+        absent = missing_files(fields)
+        if absent:
+            warnings.append(f"skip '{virus or folder}': file not found ({'; '.join(absent)})")
+            continue
         rows, incomplete, unpaired = pair_fastqs(folder, token_pairs, fmt)
         if not rows:
             warnings.append(f"no complete R1/R2 pairs in {folder}")
@@ -229,7 +252,7 @@ def main():
             warnings.append(f"{folder}: '{b}' matched no R1/R2 token, ignored")
 
     if not all_rows:
-        msg = "ERROR: no complete R1/R2 pairs were found.\n" + "\n".join(warnings)
+        msg = "ERROR: no samples could be added to the samplesheet.\n" + "\n".join(warnings)
         sys.exit(msg)
 
     header = "sample,fastq_1,fastq_2,virus,reference,gff,bed_file,nextclade_dataset\n"

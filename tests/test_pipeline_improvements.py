@@ -256,7 +256,7 @@ class PipelineImprovementTests(unittest.TestCase):
         linux = (ROOT / "linux-launcher" / "bootstrap-linux.sh").read_text(encoding="utf-8")
         for expected in (
             'RELEASE_REF="${MKVA_RELEASE_REF:-v1.2.5}"',
-            'RELEASE_REVISION="${MKVA_RELEASE_REVISION:-tutorial-pt-br-2026-12-21}"',
+            'RELEASE_REVISION="${MKVA_RELEASE_REVISION:-bundled-references-2026-12-22}"',
             'NF_TEST_VERSION="${MKVA_NF_TEST_VERSION:-0.9.5}"',
             "https://get.nf-test.com",
             # Fallback when an institutional DNS does not resolve get.nf-test.com.

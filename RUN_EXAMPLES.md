@@ -28,7 +28,9 @@ nextflow run main.nf \
 ## Multi-virus samplesheet
 
 The parent directory must contain one subdirectory per virus. Subdirectory
-names must match keys in `assets/virus_catalog.tsv`.
+names must match keys in `assets/virus_catalog.tsv`: `chikv`, `denv1`-`denv4`,
+`orov`, `sarscov2`, `rsva` or `rsvb`, whose references and primer schemes ship
+in `resources/`.
 
 ```bash
 python3 bin/make_samplesheet.py \

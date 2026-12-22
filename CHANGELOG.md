@@ -5,6 +5,15 @@ All notable changes to MK-Viral-Assembly are recorded here. Changes under
 
 ## Unreleased
 
+- Bundled references: `resources/` now ships the reference genomes, GFF3 files
+  and primer schemes of the nine viruses in `assets/virus_catalog.tsv` (CHIKV,
+  DENV 1-4, OROV, SARS-CoV-2 with ARTIC 5.4.2, RSV A and RSV B), so the Mixed
+  mode works right after installation. The catalog uses paths relative to its
+  own folder (`../resources/...`), which `bin/make_samplesheet.py` resolves on
+  each computer; full paths still work. A virus whose reference, GFF3 or BED
+  file does not exist is now skipped with a warning instead of failing later
+  in the pipeline. The DENV1 BED uses the `NC_001477.1` sequence name and the
+  full 30-nt `DENV1_11_LEFT` primer, and the RSV BEDs use Unix line endings.
 - Portuguese tutorial (`Tutorial_MK-Viral-Assembly_PT-BR.pdf`): rebuilt from a
   versioned generator, `docs/tutorial/build_tutorial_pt_br.py`. Adds a chapter
   on the virus catalog (`assets/virus_catalog.tsv`), the optional Primer BED and

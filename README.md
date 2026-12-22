@@ -285,7 +285,12 @@ nextflow run main.nf \
 ### Example E — build a samplesheet automatically from folders
 
 `assets/virus_catalog.tsv` lets you define each virus reference/GFF/BED/dataset
-once and reuse those paths every run.
+once and reuse those paths every run. The catalog ships ready to use: its
+entries for `chikv`, `denv1`-`denv4`, `orov`, `sarscov2`, `rsva` and `rsvb`
+point to the reference genomes, GFF3 files and primer schemes bundled in
+[`resources/`](resources/README.md). Relative paths in a catalog are read from
+the catalog's own folder, and full paths are accepted too. A virus whose
+reference, GFF3 or BED file is missing is skipped with a warning.
 
 Expected folder layout:
 

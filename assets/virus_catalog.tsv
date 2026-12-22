@@ -1,21 +1,26 @@
 # MK_Viral-Assembly — catalogo de virus
-# Preencha os caminhos UMA vez; o make_samplesheet.py consulta este arquivo pelo
-# nome do virus (a coluna 'virus' = nome da subpasta no modo --parent).
+# O make_samplesheet.py consulta este arquivo pelo nome do virus (a coluna
+# 'virus' = nome da subpasta no modo --parent).
+#
+# Caminhos relativos sao lidos a partir da pasta deste arquivo: o padrao
+# ../resources/ aponta para as referencias que acompanham o programa. Caminhos
+# completos (/home/usuario/refs/X.fasta) tambem sao aceitos.
 #
 # Delimitador: TAB ou virgula (auto-detectado). Linhas com # sao ignoradas.
-# Campos vazios sao permitidos: bed_file e/ou nextclade_dataset em branco =>
-# o pipeline usa o global (--primer_bed / --nextclade_dataset) ou pula a etapa.
+# Campos vazios sao permitidos: gff, bed_file e/ou nextclade_dataset em branco
+# => o pipeline usa o global (--gff / --primer_bed / --nextclade_dataset) ou
+# pula a etapa.
 #
 # 'nextclade_dataset' aceita um alias curto (chikv, denv/dengue, sarscov2/covid,
 # orov/oropouche, rsv-a, rsv-b, zika, yfv) OU um nome de catalogo literal com '/'.
 #
 virus	reference	gff	bed_file	nextclade_dataset
-chikv	/home/jean_nascimento/Arquivos_bed_CGLAB/CHIKV.fasta	/home/jean_nascimento/Arquivos_bed_CGLAB/CHIKV.gff3	/home/jean_nascimento/Arquivos_bed_CGLAB/chikv.bed	chikv
-denv1	/home/jean_nascimento/Arquivos_bed_CGLAB/DENV1.fasta	/home/jean_nascimento/Arquivos_bed_CGLAB/DENV1.gff3	/home/jean_nascimento/Arquivos_bed_CGLAB/denv_1_primers.bed	denv1
-denv2	/home/jean_nascimento/Arquivos_bed_CGLAB/DENV2.fasta	/home/jean_nascimento/Arquivos_bed_CGLAB/DENV2.gff3	/home/jean_nascimento/Arquivos_bed_CGLAB/denv_2_primers.bed	denv2
-denv3	/home/jean_nascimento/Arquivos_bed_CGLAB/DENV3.fasta	/home/jean_nascimento/Arquivos_bed_CGLAB/DENV3.gff3	/home/jean_nascimento/Arquivos_bed_CGLAB/denv_3_primers.bed	denv3
-denv4	/home/jean_nascimento/Arquivos_bed_CGLAB/DENV4.fasta	/home/jean_nascimento/Arquivos_bed_CGLAB/DENV4.gff3	/home/jean_nascimento/Arquivos_bed_CGLAB/denv_4_primers.bed	denv4
-orov	/home/jean_nascimento/Arquivos_bed_CGLAB/OROV_combined/OROV.fasta	/home/jean_nascimento/Arquivos_bed_CGLAB/OROV_combined/OROV.gff3	/home/jean_nascimento/Arquivos_bed_CGLAB/OROV_combined/OROV.bed	orov
-sarscov2	/home/jean_nascimento/Arquivos_bed_CGLAB/COV2.fasta	/home/jean_nascimento/Arquivos_bed_CGLAB/COV2.gff3	/home/jean_nascimento/Arquivos_bed_CGLAB/SARS-CoV-2_artic_5.4.2.bed	sarscov2
-rsva	/home/jean_nascimento/Arquivos_bed_CGLAB/RSVA.reference.fasta	/home/jean_nascimento/Arquivos_bed_CGLAB/RSVA_reference.gff3	/home/jean_nascimento/Arquivos_bed_CGLAB/RSVA.primer.bed	rsv-a
-rsvb	/home/jean_nascimento/Arquivos_bed_CGLAB/RSVB.reference.fasta	/home/jean_nascimento/Arquivos_bed_CGLAB/RSVB_reference.gff3	/home/jean_nascimento/Arquivos_bed_CGLAB/RSVB.primer.bed	rsv-b
+chikv	../resources/CHIKV.fasta	../resources/CHIKV.gff3	../resources/chikv.bed	chikv
+denv1	../resources/DENV1.fasta	../resources/DENV1.gff3	../resources/denv_1_primers.bed	denv1
+denv2	../resources/DENV2.fasta	../resources/DENV2.gff3	../resources/denv_2_primers.bed	denv2
+denv3	../resources/DENV3.fasta	../resources/DENV3.gff3	../resources/denv_3_primers.bed	denv3
+denv4	../resources/DENV4.fasta	../resources/DENV4.gff3	../resources/denv_4_primers.bed	denv4
+orov	../resources/OROV.fasta	../resources/OROV.gff3	../resources/OROV.bed	orov
+sarscov2	../resources/COV2.fasta	../resources/COV2.gff3	../resources/SARS-CoV-2_artic_5.4.2.bed	sarscov2
+rsva	../resources/RSVA.reference.fasta	../resources/RSVA_reference.gff3	../resources/RSVA.primer.bed	rsv-a
+rsvb	../resources/RSVB.reference.fasta	../resources/RSVB_reference.gff3	../resources/RSVB.primer.bed	rsv-b

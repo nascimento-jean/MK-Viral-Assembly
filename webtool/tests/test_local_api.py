@@ -231,10 +231,14 @@ class SamplesheetGenerationTests(unittest.TestCase):
             virus_dir.mkdir(parents=True)
             (virus_dir / "sample01_R1.fastq.gz").write_bytes(b"")
             (virus_dir / "sample01_R2.fastq.gz").write_bytes(b"")
+            refs = root / "refs"
+            refs.mkdir()
+            for name in ("chikv.fa", "chikv.gff3", "chikv.bed"):
+                (refs / name).write_text("", encoding="utf-8")
             catalog = root / "virus_catalog.tsv"
             catalog.write_text(
                 "virus\treference\tgff\tbed_file\tnextclade_dataset\n"
-                "chikv\t/refs/chikv.fa\t/refs/chikv.gff3\t/refs/chikv.bed\tchikv\n",
+                f"chikv\t{refs / 'chikv.fa'}\t{refs / 'chikv.gff3'}\t{refs / 'chikv.bed'}\tchikv\n",
                 encoding="utf-8",
             )
             output = root / "samplesheet_run17.csv"
@@ -249,10 +253,31 @@ class SamplesheetGenerationTests(unittest.TestCase):
                 rows = list(csv.DictReader(handle))
             self.assertEqual(rows[0]["sample"], "sample01")
             self.assertEqual(rows[0]["virus"], "chikv")
-            self.assertEqual(rows[0]["reference"], "/refs/chikv.fa")
+            self.assertEqual(rows[0]["reference"], str(refs / "chikv.fa"))
             self.assertEqual(rows[0]["nextclade_dataset"], "chikv")
             self.assertEqual(rows[0]["fastq_1"], str((virus_dir / "sample01_R1.fastq.gz").resolve()))
             self.assertEqual(rows[0]["fastq_2"], str((virus_dir / "sample01_R2.fastq.gz").resolve()))
+
+    def test_shipped_catalog_points_to_bundled_references(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent = root / "run18"
+            for virus in ("denv1", "sarscov2"):
+                (parent / virus).mkdir(parents=True)
+                (parent / virus / f"{virus}A_R1.fastq.gz").write_bytes(b"")
+                (parent / virus / f"{virus}A_R2.fastq.gz").write_bytes(b"")
+            output = root / "samplesheet_run18.csv"
+
+            result = local_api.generate_samplesheet({"parent": str(parent), "output": str(output)})
+
+            self.assertEqual(result["viruses"], {"denv1": 1, "sarscov2": 1})
+            self.assertEqual(result["warnings"], [])
+            resources = (local_api.PROJECT_DIR / "resources").resolve()
+            with output.open(newline="", encoding="utf-8") as handle:
+                rows = {row["virus"]: row for row in csv.DictReader(handle)}
+            self.assertEqual(rows["denv1"]["reference"], str(resources / "DENV1.fasta"))
+            self.assertEqual(rows["denv1"]["bed_file"], str(resources / "denv_1_primers.bed"))
+            self.assertEqual(rows["sarscov2"]["bed_file"], str(resources / "SARS-CoV-2_artic_5.4.2.bed"))
 
     def test_rejects_non_csv_output(self):
         with tempfile.TemporaryDirectory() as directory:
